@@ -1,0 +1,75 @@
+/* ContactForm.css */
+
+body {
+  background-color: #2c3e50; /* Dark blue background for the entire page */
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #ecf0f1; /* Light text color for better visibility on dark background */
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Adjust the height as needed */
+  background-color: #34495e; /* Slightly lighter dark blue for the container */
+}
+
+form {
+  width: 80%; /* Adjust the width as needed */
+  max-width: 600px; /* Add a max-width to prevent the form from becoming too wide */
+  padding: 20px;
+  border: 1px solid #576574; /* Dark grayish-blue border for the form */
+  border-radius: 5px;
+  background-color: #2c3e50; /* Deep grayish-blue for the form */
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+div {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: #ecf0f1; /* Light label text color for better visibility on dark background */
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  border: 1px solid #576574; /* Dark grayish-blue border for form inputs */
+  border-radius: 4px;
+  box-sizing: border-box;
+  background-color: #2c3e50; /* Deep grayish-blue background for form inputs */
+  color: #ecf0f1; /* Light text color for better visibility on dark background */
+}
+
+button {
+  background-color: #3498db; /* Light blue button color for contrast */
+  color: #fff;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #2980b9; /* Slightly darker blue on hover */
+}
+
+.error-input input,
+.error-input select,
+.error-input textarea {
+  border: 1px solid #ff7f7f;  /* Light red border for error input */
+}
+
+.error-message {
+  color: #ff7f7f;  /* Light red text for error message */
+}
+

@@ -76,9 +76,3 @@ npm start
 
 - Connect to backend / Firebase
 - Use React Hook Form or Formik for better state handling
-
----
-
-## 📬 License
-
-This project is open-source and free to use under the MIT License.

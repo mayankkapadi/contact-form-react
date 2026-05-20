@@ -1,112 +1,46 @@
 // ContactForm.js
 
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import './ContactForm.css';
 import { saveFormData } from './utils'; // Import a utility function for saving data
 
 const ContactForm = () => {
-  const [formData, setFormData] = useState({
-    title: '',
-    firstName: '',
-    lastName: '',
-    gender: '',
-    email: '',
-    phone: '',
-    customerNumber: '',
-    message: '',
-  });
-
-  const [errors, setErrors] = useState({});
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const [successMessage, setSuccessMessage] = useState('');
 
-  const validateForm = () => {
-    let newErrors = {};
+  const onSubmit = (data) => {
+    // Save form data to JSON file
+    saveFormData(data);
 
-    // Validation logic for required fields
-    if (!formData.gender) {
-      newErrors.gender = 'Gender is required';
-    }
-    if (!formData.title) {
-      newErrors.title = 'Title is required';
-    }
-    if (!formData.firstName) {
-      newErrors.firstName = 'First Name is required';
-    }
-    if (!formData.lastName) {
-      newErrors.lastName = 'Last Name is required';
-    }
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
-    }
+    // Display success message
+    setSuccessMessage('Form successfully submitted!');
 
-    // Validation logic for optional fields
-    if (formData.phone && !/^\+\d{1,3} \d{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number';
-    }
-
-    // Validation logic for customerNumber field
-    if (formData.customerNumber && !/^X-AB-\d{4}-\d{2}$/.test(formData.customerNumber)) {
-      newErrors.customerNumber = 'Please enter a valid customer number (e.g., X-AB-1234-56)';
-    }
-
-    if (formData.message && formData.message.length > 500) {
-      newErrors.message = 'Message must not exceed 500 characters';
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
+    // Reset form data and errors after submission
+    reset();
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (validateForm()) {
-      // Save form data to JSON file
-      saveFormData(formData);
-
-      // Display success message
-      setSuccessMessage('Form successfully submitted!');
-
-      // Reset form data and errors after submission
-      setFormData({
-        gender: '',
-        title: '',
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        customerNumber: '',
-        message: '',
-      });
-
-      setErrors({});
-    } else {
-      console.log('Form validation failed');
-    }
+  const onError = (errors, e) => {
+    console.log('Form validation failed');
   };
 
   return (
     <div className="container">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit(onSubmit, onError)}>
         <h1>Contact Form</h1>
 
-        
         {/* Title dropdown */}
         <div className={errors.title ? 'error-input' : ''}>
           <label>Title:</label>
           <select
-            value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+            {...register('title', { required: 'Title is required' })}
           >
             <option value="">Select</option>
             <option value="Prof.">Prof.</option>
             <option value="Dr.">Dr.</option>
             <option value="NoTitle">No Title</option>
           </select>
-          {errors.title && <div className="error-message">{errors.title}</div>}
+          {errors.title && <div className="error-message">{errors.title.message}</div>}
         </div>
 
         {/* First Name text field */}
@@ -114,12 +48,9 @@ const ContactForm = () => {
           <label>First Name:</label>
           <input
             type="text"
-            value={formData.firstName}
-            onChange={(e) =>
-              setFormData({ ...formData, firstName: e.target.value })
-            }
+            {...register('firstName', { required: 'First Name is required' })}
           />
-          {errors.firstName && <div className="error-message">{errors.firstName}</div>}
+          {errors.firstName && <div className="error-message">{errors.firstName.message}</div>}
         </div>
 
         {/* Last Name text field */}
@@ -127,41 +58,39 @@ const ContactForm = () => {
           <label>Last Name:</label>
           <input
             type="text"
-            value={formData.lastName}
-            onChange={(e) =>
-              setFormData({ ...formData, lastName: e.target.value })
-            }
+            {...register('lastName', { required: 'Last Name is required' })}
           />
-          {errors.lastName && <div className="error-message">{errors.lastName}</div>}
+          {errors.lastName && <div className="error-message">{errors.lastName.message}</div>}
         </div>
 
-            {/* Gender dropdown */}
+        {/* Gender dropdown */}
         <div className={errors.gender ? 'error-input' : ''}>
           <label>Gender:</label>
           <select
-            value={formData.gender}
-            onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+            {...register('gender', { required: 'Gender is required' })}
           >
             <option value="">Select</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
-          {errors.gender && <div className="error-message">{errors.gender}</div>}
+          {errors.gender && <div className="error-message">{errors.gender.message}</div>}
         </div>
-
 
         {/* Email text field */}
         <div className={errors.email ? 'error-input' : ''}>
           <label>Email:</label>
           <input
             type="text"
-            value={formData.email}
-            onChange={(e) =>
-              setFormData({ ...formData, email: e.target.value })
-            }
+            {...register('email', {
+              required: 'Email is required',
+              pattern: {
+                value: /\S+@\S+\.\S+/,
+                message: 'Please enter a valid email address'
+              }
+            })}
           />
-          {errors.email && <div className="error-message">{errors.email}</div>}
+          {errors.email && <div className="error-message">{errors.email.message}</div>}
         </div>
 
         {/* Phone Number text field */}
@@ -169,12 +98,14 @@ const ContactForm = () => {
           <label>Phone Number:</label>
           <input
             type="text"
-            value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
-            }
+            {...register('phone', {
+              pattern: {
+                value: /^\+\d{1,3} \d{10,}$/,
+                message: 'Please enter a valid phone number'
+              }
+            })}
           />
-          {errors.phone && <div className="error-message">{errors.phone}</div>}
+          {errors.phone && <div className="error-message">{errors.phone.message}</div>}
         </div>
 
         {/* Customer Number text field */}
@@ -182,24 +113,28 @@ const ContactForm = () => {
           <label>Customer Number:</label>
           <input
             type="text"
-            value={formData.customerNumber}
-            onChange={(e) =>
-              setFormData({ ...formData, customerNumber: e.target.value })
-            }
+            {...register('customerNumber', {
+              pattern: {
+                value: /^X-AB-\d{4}-\d{2}$/,
+                message: 'Please enter a valid customer number (e.g., X-AB-1234-56)'
+              }
+            })}
           />
-          {errors.customerNumber && <div className="error-message">{errors.customerNumber}</div>}
+          {errors.customerNumber && <div className="error-message">{errors.customerNumber.message}</div>}
         </div>
 
         {/* Message text field */}
         <div className={errors.message ? 'error-input' : ''}>
           <label>Message:</label>
           <textarea
-            value={formData.message}
-            onChange={(e) =>
-              setFormData({ ...formData, message: e.target.value })
-            }
+            {...register('message', {
+              maxLength: {
+                value: 500,
+                message: 'Message must not exceed 500 characters'
+              }
+            })}
           />
-          {errors.message && <div className="error-message">{errors.message}</div>}
+          {errors.message && <div className="error-message">{errors.message.message}</div>}
         </div>
 
         {/* Submit button */}
